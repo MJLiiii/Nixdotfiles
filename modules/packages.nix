@@ -44,6 +44,7 @@ in
       rocq-core
       tree-sitter
       yazi
+      maple-mono.NF-CN-unhinted
     ])
     ++ [
       # Keep Numtide packages on their own pinned Nixpkgs for cache compatibility.

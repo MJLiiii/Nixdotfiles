@@ -21,6 +21,7 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
   };
 
   outputs =
@@ -29,6 +30,7 @@
       disko,
       home-manager,
       llm-agents,
+      rex,
       ...
     }:
     {
@@ -41,6 +43,7 @@
         };
         modules = [
           disko.nixosModules.disko
+          rex.nixosModules.default
           ./hosts/ms02/configuration.nix
           home-manager.nixosModules.home-manager
           {

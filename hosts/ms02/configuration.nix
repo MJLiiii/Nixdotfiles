@@ -67,9 +67,14 @@ in
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
       PermitRootLogin = "no";
-      AcceptEnv = [ "COLORTERM" "TERM" ];
+      AcceptEnv = [
+        "COLORTERM"
+        "TERM"
+      ];
     };
   };
+
+  services.rex.enable = true;
 
   users.users.mjli = {
     isNormalUser = true;

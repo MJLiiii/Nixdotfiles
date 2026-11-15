@@ -45,6 +45,9 @@ in
       tree-sitter
       yazi
       maple-mono.NF-CN-unhinted
+      gh
+      btop
+      fastfetch
     ])
     ++ [
       # Keep Numtide packages on their own pinned Nixpkgs for cache compatibility.

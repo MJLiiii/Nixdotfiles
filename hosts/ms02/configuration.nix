@@ -14,7 +14,6 @@ in
     ../../modules/packages.nix
     ../../modules/runtime.nix
     ../../modules/services.nix
-    ../../modules/alyoshaPkgs.nix
   ];
 
   assertions = [

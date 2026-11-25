@@ -22,6 +22,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
+    alyosha.url = "git+file:///home/mjli/Projects/Alyosha";
   };
 
   outputs =
@@ -31,6 +32,7 @@
       home-manager,
       llm-agents,
       rex,
+      alyosha,
       ...
     }:
     {
@@ -44,6 +46,15 @@
         modules = [
           disko.nixosModules.disko
           rex.nixosModules.default
+          alyosha.nixosModules.container
+          {
+            services.alyosha = {
+              enable = true;
+              user = "mjli";
+              externalInterface = "enp4s0";
+              memoryMax = "12G";
+            };
+          }
           ./hosts/ms02/configuration.nix
           home-manager.nixosModules.home-manager
           {

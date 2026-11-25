@@ -168,10 +168,10 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1795629339,
-        "narHash": "sha256-wcJG7JpgO/WIRARCZaBt4eug8fVZKwQEuu3wvUnw+Is=",
+        "lastModified": 1795634269,
+        "narHash": "sha256-bQirWoyN9kVB7LL4LjLkyVNkyjda1GaAYHdGOmN3Vwk=",
         "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/0.1.0-snapshot.2629.tar.gz"
+        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/0.1.0-snapshot.2646.tar.gz"
       },
       "original": {
         "type": "tarball",

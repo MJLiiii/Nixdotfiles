@@ -15,7 +15,7 @@
     stylua
     black
     isort
-    rustfmt
+    # rustfmt comes from rustup (system packages) so it matches the toolchain.
     ormolu
     prettier
     shfmt

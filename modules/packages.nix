@@ -44,7 +44,6 @@ in
       rocq-core
       tree-sitter
       yazi
-      maple-mono.NF-CN-unhinted
       gh
       btop
       fastfetch
@@ -54,6 +53,7 @@ in
       agents.codex
       agents.opencode2
       agents.claude-code
+      agents.antigravity-cli
     ];
 
 }

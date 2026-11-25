@@ -40,6 +40,9 @@
 
   # Graphics libraries/drivers and fonts for browser rendering.
   hardware.graphics.enable = true;
-  fonts.packages = with pkgs; [ dejavu_fonts ];
+  fonts.packages = with pkgs; [
+    dejavu_fonts
+    maple-mono.NF-CN-unhinted
+  ];
 
 }

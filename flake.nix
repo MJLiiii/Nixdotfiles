@@ -53,6 +53,15 @@
               user = "mjli";
               externalInterface = "enp4s0";
               memoryMax = "12G";
+              telegram.enable = true;
+              qq.enable = true;
+            };
+            containers.alyosha.config.networking = {
+              useHostResolvConf = false;
+              nameservers = [
+                "62.179.104.196"
+                "213.46.228.196"
+              ];
             };
           }
           ./hosts/ms02/configuration.nix

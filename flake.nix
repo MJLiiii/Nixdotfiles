@@ -73,6 +73,8 @@
                 # Voice messages and videos' sound, through GPROXY with an
                 # OpenAI API key; `alyosha gateway login` sets the key.
                 media.transcribe_provider = "openai";
+                # Recall's search by meaning, with the same OpenAI key.
+                recall.embed_provider = "openai";
                 approvals.timeout_minutes = 60;
                 telegram.owner_id = 5140983864;
                 qq = {

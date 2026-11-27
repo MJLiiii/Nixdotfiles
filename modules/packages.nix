@@ -38,7 +38,6 @@ in
       z3
       cvc5
       sqlite
-      postgresql
       openjdk
       pandoc
       rocq-core

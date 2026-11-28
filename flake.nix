@@ -123,6 +123,7 @@
                       "browser_press_key"
                       "browser_select_option"
                       "browser_wait_for"
+                      "browser_take_screenshot"
                     ];
                   };
                 };

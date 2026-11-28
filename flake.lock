@@ -5,11 +5,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1795824191,
-        "narHash": "sha256-HDyKA7W0dd/5RSYkhna1KHQ/d4edvvm+UpQR9jVXHjI=",
+        "lastModified": 1795826187,
+        "narHash": "sha256-bZp52mDB/ettebI6ZHd2J7aR4fDRzmhygP2Wg4kfU+M=",
         "owner": "MJLiiii",
         "repo": "Alyosha",
-        "rev": "2526252c3222e10c953e3664b773e258392867e7",
+        "rev": "1e8fb7f0400079abb2503002ac4d129f7abe7d3a",
         "type": "github"
       },
       "original": {

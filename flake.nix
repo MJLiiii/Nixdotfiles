@@ -111,7 +111,7 @@
                       "--no-webmcp"
                       "--sandbox"
                       "--output-dir"
-                      "/tmp/alyosha-playwright"
+                      "downloads"
                     ];
                     tools = [
                       "browser_navigate"

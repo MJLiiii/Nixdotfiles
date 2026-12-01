@@ -1,5 +1,5 @@
 # Machine-specific settings for the ms02 development server.
-{ lib, ... }:
+{ lib, pkgs, ... }:
 let
   # This file contains public keys only.
   sshKeys = builtins.filter (line: line != "" && !(lib.hasPrefix "#" line)) (
@@ -76,9 +76,12 @@ in
 
   services.rex.enable = true;
 
+  programs.zsh.enable = true;
+
   users.users.mjli = {
     isNormalUser = true;
     uid = 1000;
+    shell = pkgs.zsh;
     extraGroups = [
       "wheel"
       "docker"

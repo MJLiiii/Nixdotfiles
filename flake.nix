@@ -1,8 +1,9 @@
 {
-  description = "ms02 NixOS and user dotfiles";
+  description = "ms02 NixOS, macbook nix-darwin, and shared user dotfiles";
 
   # Optional cache hints for first builds: opt in with --accept-flake-config.
-  # After activation, modules/nix.nix sets this cache system-wide.
+  # After activation, modules/nix.nix (NixOS) and hosts/macbook/configuration.nix
+  # (macOS) set this cache system-wide.
   nixConfig = {
     extra-substituters = [ "https://cache.numtide.com" ];
     extra-trusted-public-keys = [
@@ -12,6 +13,11 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
+    };
     llm-agents.url = "github:numtide/llm-agents.nix";
     disko = {
       url = "github:nix-community/disko";
@@ -28,6 +34,8 @@
   outputs =
     {
       nixpkgs,
+      nixpkgs-darwin,
+      nix-darwin,
       disko,
       home-manager,
       llm-agents,
@@ -36,7 +44,10 @@
       ...
     }:
     {
-      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
+      formatter = {
+        x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
+        aarch64-darwin = nixpkgs-darwin.legacyPackages.aarch64-darwin.nixfmt;
+      };
 
       nixosConfigurations.ms02 = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
@@ -133,7 +144,23 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "before-home-manager";
-            home-manager.users.mjli = import ./home;
+            home-manager.users.mjli = import ./home/linux.nix;
+          }
+        ];
+      };
+
+      darwinConfigurations.macbook = nix-darwin.lib.darwinSystem {
+        specialArgs = {
+          llmAgents = llm-agents;
+        };
+        modules = [
+          ./hosts/macbook/configuration.nix
+          home-manager.darwinModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "before-home-manager";
+            home-manager.users.snuffred = import ./home/darwin.nix;
           }
         ];
       };

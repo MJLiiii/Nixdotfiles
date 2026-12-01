@@ -8,23 +8,32 @@ personal settings; only activation uses `sudo`.
 
 | Change | File |
 | --- | --- |
-| `ms02` machine name, networking, SSH access, user, boot settings | `hosts/ms02/configuration.nix` |
+| Dependency sources and host wiring | `flake.nix` |
+| `ms02` machine name, networking, SSH access, user, boot settings, module list | `hosts/ms02/default.nix` |
+| `ms02` Alyosha assistant (model, chat channels, MCP servers) | `hosts/ms02/alyosha.nix` |
 | `ms02` SSH public keys | `hosts/ms02/authorized_keys` |
-| `macbook` nix-darwin settings, fonts, Homebrew casks | `hosts/macbook/configuration.nix` |
-| `ms02` system packages, Codex, OpenCode | `modules/packages.nix` |
-| `ms02` Docker, virtual machines, PostgreSQL, service directories | `modules/services.nix` |
-| `ms02` Remote Desktop Commander | `modules/desktop-commander.nix` |
-| `ms02` VS Code/browser compatibility libraries, graphics, fonts | `modules/runtime.nix` |
-| `ms02` Nix features, binary caches, garbage collection | `modules/nix.nix` |
-| Shared user settings (Git, Vim, Neovim, Tmux, Zsh) | `home/common.nix` |
+| `macbook` nix-darwin settings, fonts, module list | `hosts/macbook/default.nix` |
+| `macbook` Homebrew casks | `hosts/macbook/homebrew.nix` |
+| `macbook` PostgreSQL | `hosts/macbook/postgresql.nix` |
+| Both hosts: Nix features, binary caches, store maintenance | `modules/shared/nix.nix` |
+| Both hosts: minimal system tools (Git, Vim, nixd, nixfmt) | `modules/shared/packages.nix` |
+| Both hosts: Home Manager integration | `modules/shared/home-manager.nix` |
+| `ms02` server tools, hardware utilities, toolchains | `modules/nixos/packages.nix` |
+| `ms02` Docker, virtual machines, PostgreSQL, service directories | `modules/nixos/services.nix` |
+| `ms02` Remote Desktop Commander | `modules/nixos/desktop-commander.nix` |
+| `ms02` VS Code/browser compatibility libraries, graphics, fonts | `modules/nixos/runtime.nix` |
+| Shared user tools, LLM agents, Git and Vim dotfiles | `home/common.nix` |
 | `ms02` Linux-only Home Manager settings and SSH client config | `home/linux.nix` |
 | `macbook` macOS-only Home Manager settings (AeroSpace, Ghostty, IdeaVim, toolchains) | `home/darwin.nix` |
-| Neovim language servers, formatters, linters | `home/neovim.nix` |
-| Tmux settings | `home/tmux.nix` |
-| Nix-native Zsh plugins and completion setup | `home/zsh.nix` |
+| Neovim language servers, formatters, linters | `home/programs/neovim.nix` |
+| Tmux settings | `home/programs/tmux.nix` |
+| Nix-native Zsh plugins and completion setup | `home/programs/zsh.nix` |
 | Static dotfiles (Git, Vim, IdeaVim, AeroSpace, Ghostty) | `home/files/` |
 | Neovim options, keymaps, plugins | `home/files/nvim/` |
-| Dependency sources and host wiring | `flake.nix` |
+
+Rules of thumb: `modules/shared/` and `home/common.nix` apply to both hosts;
+`modules/nixos/` is system-level and ms02-only; per-user tools belong under
+`home/` rather than in system packages.
 
 `hosts/ms02/hardware-configuration.nix` is the generated hardware configuration.
 `hosts/ms02/disko.nix` describes the existing disk layout. Keep those files unless
@@ -70,9 +79,10 @@ machine-local; lazy.nvim still manages its plugins.
 
 ## Add a package
 
-Add a normal Nixpkgs package to the first list in `modules/packages.nix`. Add an
-LLM agent to its second list, for example `agents.opencode` (already included).
-Neovim tools belong in `home/neovim.nix`.
+Add a tool wanted on both machines to `home/common.nix`; add it to `home/darwin.nix`
+or `modules/nixos/packages.nix` when only one machine needs it. Add an LLM agent to
+the second list in `home/common.nix`, for example `agents.opencode2` (already
+included). Neovim tools belong in `home/programs/neovim.nix`.
 
 Codex and OpenCode use `numtide/llm-agents.nix` and the Numtide binary cache. Keep
 that input's own Nixpkgs pin; overriding it can prevent use of cached builds.
@@ -98,7 +108,7 @@ installation and are not package-version selectors.
 
 ```bash
 nix flake check --no-build
-nix fmt flake.nix hosts/*/*.nix modules/*.nix home/*.nix
+nix fmt flake.nix hosts/*/*.nix modules/*/*.nix home/*.nix home/programs/*.nix
 ./rebuild
 
 git add <changed-files>
@@ -114,7 +124,7 @@ Revert the corresponding source change with Git before the next rebuild.
 The NixIDE extension (`jnoortheen.nix-ide`) runs in the VS Code Remote-SSH
 extension host. The workspace settings in `.vscode/settings.json` enable the
 `nixd` language server and format Nix files with `nixfmt` on save. `nixd` and
-`nixfmt` are installed by `modules/packages.nix`, so rebuild after changing that
+`nixfmt` are installed by `modules/shared/packages.nix`, so rebuild after changing that
 file.
 
 - Format the current file: `Shift+Alt+F` (or **Format Document** from the

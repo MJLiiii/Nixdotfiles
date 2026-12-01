@@ -1,4 +1,5 @@
-# Nix features, binary cache, and automatic store maintenance.
+# Nix features, binary cache, and store maintenance for both hosts.
+# The garbage-collection schedule differs per platform and lives in each host.
 { ... }:
 {
   nix = {
@@ -14,10 +15,8 @@
     };
     gc = {
       automatic = true;
-      dates = "weekly";
       options = "--delete-older-than 30d";
     };
     optimise.automatic = true;
   };
-
 }

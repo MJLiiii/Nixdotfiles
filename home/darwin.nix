@@ -9,15 +9,13 @@ in
   home.username = "snuffred";
   home.homeDirectory = "/Users/snuffred";
 
-  # Command-line tools migrated from Homebrew.
+  # macOS-only command-line tools, migrated from Homebrew.
   home.packages = with pkgs; [
     bat
     bottom
     cmake
-    duckdb
     epubcheck
     evil-helix
-    iperf3
     luarocks
     maven
     jdk21
@@ -28,16 +26,9 @@ in
     smartmontools
     typstyle
     universal-ctags
-    yazi
 
-    # Toolchains. Python versions come from uv (`uv python install`), which
-    # honours .python-version files; Haskell comes from ghcup's own installer.
-    uv
-    python3
+    # Toolchains; Haskell comes from ghcup's own installer.
     nodejs
-    pandoc
-    z3
-    rustup
     elan
     ruby_4_0
     jekyll

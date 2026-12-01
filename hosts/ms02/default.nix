@@ -1,5 +1,10 @@
 # Machine-specific settings for the ms02 development server.
-{ lib, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 let
   # This file contains public keys only.
   sshKeys = builtins.filter (line: line != "" && !(lib.hasPrefix "#" line)) (
@@ -8,13 +13,24 @@ let
 in
 {
   imports = [
+    inputs.disko.nixosModules.disko
+    inputs.rex.nixosModules.default
+    inputs.home-manager.nixosModules.home-manager
     ./hardware-configuration.nix
     ./disko.nix
-    ../../modules/nix.nix
-    ../../modules/packages.nix
-    ../../modules/runtime.nix
-    ../../modules/services.nix
+    ./alyosha.nix
+    ../../modules/shared/nix.nix
+    ../../modules/shared/packages.nix
+    ../../modules/shared/home-manager.nix
+    ../../modules/nixos/packages.nix
+    ../../modules/nixos/runtime.nix
+    ../../modules/nixos/services.nix
+    ../../modules/nixos/desktop-commander.nix
   ];
+
+  home-manager.users.mjli = import ../../home/linux.nix;
+
+  nix.gc.dates = "weekly";
 
   assertions = [
     {
@@ -75,8 +91,6 @@ in
   };
 
   services.rex.enable = true;
-
-  programs.zsh.enable = true;
 
   users.users.mjli = {
     isNormalUser = true;

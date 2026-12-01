@@ -1,7 +1,5 @@
 { pkgs, ... }:
 {
-  imports = [ ./desktop-commander.nix ];
-
   # Containers and virtual machines
   virtualisation.docker.enable = true;
   virtualisation.libvirtd.enable = true;
@@ -18,5 +16,4 @@
     "d /srv/containers 0750 mjli users - -"
     "d /srv/vms 0750 mjli users - -"
   ];
-
 }

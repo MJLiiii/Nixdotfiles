@@ -36,7 +36,7 @@
     ];
 
   xdg.configFile."nvim" = {
-    source = ./files/nvim;
+    source = ../files/nvim;
     # Individual files are linked so lazy-lock.json stays writable and local.
     recursive = true;
   };

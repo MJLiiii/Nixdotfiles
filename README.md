@@ -1,6 +1,6 @@
 # Nixdotfiles
 
-NixOS 26.05 configuration for `ms02`, with Home Manager for `mjli`.
+NixOS 26.05 configuration for `ms02` (`mjli`) and `nix-darwin` 26.05 configuration for Apple Silicon macOS `macbook` (`snuffred`), sharing Home Manager dotfiles across both machines.
 Edit this repository as your normal user. One rebuild applies both system and
 personal settings; only activation uses `sudo`.
 
@@ -8,16 +8,21 @@ personal settings; only activation uses `sudo`.
 
 | Change | File |
 | --- | --- |
-| Machine name, networking, SSH access, user, boot settings | `hosts/ms02/configuration.nix` |
-| SSH public keys | `hosts/ms02/authorized_keys` |
-| System packages, Codex, OpenCode | `modules/packages.nix` |
-| Docker, virtual machines, PostgreSQL, service directories | `modules/services.nix` |
-| Remote Desktop Commander | `modules/desktop-commander.nix` |
-| VS Code/browser compatibility libraries, graphics, fonts | `modules/runtime.nix` |
-| Nix features, binary caches, garbage collection | `modules/nix.nix` |
-| Personal settings and SSH client configuration | `home/default.nix` |
+| `ms02` machine name, networking, SSH access, user, boot settings | `hosts/ms02/configuration.nix` |
+| `ms02` SSH public keys | `hosts/ms02/authorized_keys` |
+| `macbook` nix-darwin settings, fonts, Homebrew casks | `hosts/macbook/configuration.nix` |
+| `ms02` system packages, Codex, OpenCode | `modules/packages.nix` |
+| `ms02` Docker, virtual machines, PostgreSQL, service directories | `modules/services.nix` |
+| `ms02` Remote Desktop Commander | `modules/desktop-commander.nix` |
+| `ms02` VS Code/browser compatibility libraries, graphics, fonts | `modules/runtime.nix` |
+| `ms02` Nix features, binary caches, garbage collection | `modules/nix.nix` |
+| Shared user settings (Git, Vim, Neovim, Tmux, Zsh) | `home/common.nix` |
+| `ms02` Linux-only Home Manager settings and SSH client config | `home/linux.nix` |
+| `macbook` macOS-only Home Manager settings (AeroSpace, Ghostty, IdeaVim, toolchains) | `home/darwin.nix` |
 | Neovim language servers, formatters, linters | `home/neovim.nix` |
-| Git and Vim settings | `home/files/gitconfig`, `home/files/vimrc` |
+| Tmux settings | `home/tmux.nix` |
+| Nix-native Zsh plugins and completion setup | `home/zsh.nix` |
+| Static dotfiles (Git, Vim, IdeaVim, AeroSpace, Ghostty) | `home/files/` |
 | Neovim options, keymaps, plugins | `home/files/nvim/` |
 | Dependency sources and host wiring | `flake.nix` |
 
@@ -38,16 +43,22 @@ git add <new-file>
 ./rebuild switch   # Build and apply; uses sudo only for privileged operations.
 ```
 
-The helper also accepts `test` (apply until the next boot) and `boot` (apply on the
-next boot). It locates this repository even when invoked from another directory.
-Home Manager runs as part of the system rebuild; no separate `home-manager switch`
-command is needed.
+The helper automatically detects Linux (`ms02`) vs macOS (`macbook`) and locates
+this repository even when invoked from another directory. On NixOS it also accepts
+`test` and `boot`; on macOS it accepts `build`, `switch`, and `check` (and bootstraps
+`nix-darwin` automatically on first run). Home Manager runs as part of the system
+rebuild; no separate `home-manager switch` command is needed.
 
 The equivalent standard commands are:
 
 ```bash
+# NixOS (ms02)
 nixos-rebuild build --flake ~/Nixdotfiles#ms02
 nixos-rebuild switch --flake ~/Nixdotfiles#ms02 --sudo
+
+# macOS (macbook)
+darwin-rebuild build --flake ~/Nixdotfiles#macbook
+sudo darwin-rebuild switch --flake ~/Nixdotfiles#macbook
 ```
 
 Nothing needs to be copied back to `/etc/nixos`. Always use this flake path or the
@@ -87,7 +98,7 @@ installation and are not package-version selectors.
 
 ```bash
 nix flake check --no-build
-nix fmt flake.nix hosts/ms02/*.nix modules/*.nix home/*.nix
+nix fmt flake.nix hosts/*/*.nix modules/*.nix home/*.nix
 ./rebuild
 
 git add <changed-files>

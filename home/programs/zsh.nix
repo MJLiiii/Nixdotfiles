@@ -11,6 +11,10 @@
     zsh-completions
   ];
 
+  # fzf binary plus its Zsh key bindings: Ctrl-R history, Ctrl-T files, Alt-C cd.
+  # fzf-tab below uses the same fzf.
+  programs.fzf.enable = true;
+
   programs.zsh = {
     enable = true;
     enableCompletion = true;

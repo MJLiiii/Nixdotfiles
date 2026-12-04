@@ -2,8 +2,8 @@
 -- branch: no configs.setup(), no ensure_installed, and highlighting is opt-in.
 -- Upstream states the plugin does not support lazy-loading, hence lazy = false.
 --
--- Requires the tree-sitter CLI (>= 0.26.1) on PATH: brew install tree-sitter-cli
--- (the plain `tree-sitter` formula is the library only and ships no binary).
+-- Requires the tree-sitter CLI (>= 0.26.1) and a C compiler on PATH; both come from
+-- Nix (home/programs/neovim.nix in ~/Nixdotfiles).
 return {
 	"nvim-treesitter/nvim-treesitter",
 	lazy = false,
@@ -16,6 +16,7 @@ return {
 			"python",
 			"haskell",
 			"lua",
+			"nix",
 			-- leetcode.nvim uses this to format question descriptions
 			"html",
 			-- Neovim bundles parsers for these, but nvim-treesitter ships its own queries

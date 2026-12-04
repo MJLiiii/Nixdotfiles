@@ -39,9 +39,10 @@
       ...
     }@inputs:
     {
+      # `nix fmt` with no arguments formats every Nix file in the repository.
       formatter = {
-        x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
-        aarch64-darwin = nixpkgs-darwin.legacyPackages.aarch64-darwin.nixfmt;
+        x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
+        aarch64-darwin = nixpkgs-darwin.legacyPackages.aarch64-darwin.nixfmt-tree;
       };
 
       nixosConfigurations.ms02 = nixpkgs.lib.nixosSystem {

@@ -108,7 +108,7 @@ describe the original installation and are not package-version selectors.
 
 ```bash
 nix flake check --no-build
-nix fmt flake.nix hosts/*/*.nix modules/*/*.nix home/*.nix home/programs/*.nix
+nix fmt            # Formats every Nix file with nixfmt.
 ./rebuild
 
 git add <changed-files>

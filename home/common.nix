@@ -14,7 +14,6 @@ in
 
   home.packages =
     (with pkgs; [
-      fzf
       ripgrep
       yazi
       duckdb

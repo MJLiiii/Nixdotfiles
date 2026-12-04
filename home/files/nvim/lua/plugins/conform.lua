@@ -43,6 +43,7 @@ return {
 			zsh = { "shfmt" },
 			toml = { "taplo" },
 			tex = { "tex-fmt" },
+			nix = { "nixfmt" }, -- same formatter as `nix fmt` in ~/Nixdotfiles
 		},
 		format_on_save = {
 			-- passed through to conform.format()

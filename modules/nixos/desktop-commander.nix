@@ -31,7 +31,7 @@
     # Include installed system/user tools for commands run by the agent.
     # @latest is resolved by npm at startup, independently of flake.lock.
     script = ''
-      export PATH="/run/wrappers/bin:/run/current-system/sw/bin:/home/mjli/.nix-profile/bin:$PATH"
+      export PATH="/run/wrappers/bin:/run/current-system/sw/bin:/etc/profiles/per-user/mjli/bin:/home/mjli/.nix-profile/bin:$PATH"
       exec ${pkgs.nodejs_24}/bin/npx --yes @wonderwhy-er/desktop-commander@latest remote
     '';
   };

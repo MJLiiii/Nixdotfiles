@@ -1,8 +1,8 @@
 {
-  description = "ms02 NixOS and user dotfiles";
+  description = "ms02 NixOS, macbook nix-darwin, and shared user dotfiles";
 
   # Optional cache hints for first builds: opt in with --accept-flake-config.
-  # After activation, modules/nix.nix sets this cache system-wide.
+  # After activation, modules/shared/nix.nix sets this cache system-wide.
   nixConfig = {
     extra-substituters = [ "https://cache.numtide.com" ];
     extra-trusted-public-keys = [
@@ -12,6 +12,11 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
+    };
     llm-agents.url = "github:numtide/llm-agents.nix";
     disko = {
       url = "github:nix-community/disko";
@@ -24,35 +29,30 @@
     rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
   };
 
+  # Hosts import the input modules they need; `inputs` reaches every system
+  # and Home Manager module through specialArgs.
   outputs =
     {
       nixpkgs,
-      disko,
-      home-manager,
-      llm-agents,
-      rex,
+      nixpkgs-darwin,
+      nix-darwin,
       ...
-    }:
+    }@inputs:
     {
-      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
+      formatter = {
+        x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
+        aarch64-darwin = nixpkgs-darwin.legacyPackages.aarch64-darwin.nixfmt;
+      };
 
       nixosConfigurations.ms02 = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
-        specialArgs = {
-          llmAgents = llm-agents;
-        };
-        modules = [
-          disko.nixosModules.disko
-          rex.nixosModules.default
-          ./hosts/ms02/configuration.nix
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "before-home-manager";
-            home-manager.users.mjli = import ./home;
-          }
-        ];
+        specialArgs = { inherit inputs; };
+        modules = [ ./hosts/ms02 ];
+      };
+
+      darwinConfigurations.macbook = nix-darwin.lib.darwinSystem {
+        specialArgs = { inherit inputs; };
+        modules = [ ./hosts/macbook ];
       };
     };
 }

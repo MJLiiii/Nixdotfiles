@@ -4,12 +4,50 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
 action="${1:-build}"
 if (( $# > 1 )); then
-  printf 'Usage: %s [build|switch|test|boot]\n' "$0" >&2
+  printf 'Usage: %s [build|switch|test|boot|check]\n' "$0" >&2
   exit 2
 fi
 
-case "$action" in
-  build) exec nixos-rebuild build --flake .#ms02 ;;
-  switch|test|boot) exec nixos-rebuild "$action" --flake .#ms02 --sudo ;;
-  *) printf 'Usage: %s [build|switch|test|boot]\n' "$0" >&2; exit 2 ;;
+case "$(uname -s)" in
+  Linux)
+    case "$action" in
+      build) exec nixos-rebuild build --flake .#ms02 ;;
+      switch|test|boot) exec nixos-rebuild "$action" --flake .#ms02 --sudo ;;
+      *) printf 'Usage (NixOS): %s [build|switch|test|boot]\n' "$0" >&2; exit 2 ;;
+    esac
+    ;;
+  Darwin)
+    nix_bin="$(command -v nix || printf '%s' /nix/var/nix/profiles/default/bin/nix)"
+    nix_flags=(--extra-experimental-features "nix-command flakes")
+    darwin_rebuild="$(command -v darwin-rebuild || printf '%s' /run/current-system/sw/bin/darwin-rebuild)"
+    nix_darwin_flake="github:nix-darwin/nix-darwin/nix-darwin-26.05#darwin-rebuild"
+    case "$action" in
+      build)
+        if [[ -x "$darwin_rebuild" ]]; then
+          exec "$darwin_rebuild" build --flake .#macbook
+        else
+          exec "$nix_bin" "${nix_flags[@]}" run "$nix_darwin_flake" -- build --flake .#macbook
+        fi
+        ;;
+      switch)
+        if [[ -x "$darwin_rebuild" ]]; then
+          exec sudo "$darwin_rebuild" switch --flake .#macbook
+        else
+          exec sudo "$nix_bin" "${nix_flags[@]}" run "$nix_darwin_flake" -- switch --flake .#macbook
+        fi
+        ;;
+      check)
+        if [[ -x "$darwin_rebuild" ]]; then
+          exec "$darwin_rebuild" check --flake .#macbook
+        else
+          exec "$nix_bin" "${nix_flags[@]}" run "$nix_darwin_flake" -- check --flake .#macbook
+        fi
+        ;;
+      *) printf 'Usage (macOS): %s [build|switch|check]\n' "$0" >&2; exit 2 ;;
+    esac
+    ;;
+  *)
+    printf 'Unsupported OS: %s\n' "$(uname -s)" >&2
+    exit 1
+    ;;
 esac

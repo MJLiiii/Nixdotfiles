@@ -31,7 +31,7 @@
       vim-vint
       proselint
     ])
-    ++ lib.optionals pkgs.stdenv.isLinux [
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       pkgs.gcc
     ];
 

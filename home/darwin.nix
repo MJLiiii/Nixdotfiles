@@ -1,7 +1,7 @@
 # Personal settings for snuffred on macOS; applied with the nix-darwin rebuild.
 { lib, pkgs, ... }:
 let
-  rocqVersion = lib.versions.majorMinor pkgs.coq.version;
+  rocqVersion = lib.versions.majorMinor pkgs.rocqPackages.coq.version;
 in
 {
   imports = [ ./common.nix ];
@@ -34,8 +34,8 @@ in
     jekyll
     systemc
 
-    # Rocq/Coq: `coq` provides both the rocq and the coq* command names.
-    coq
+    # Rocq/Coq: `rocqPackages.coq` provides both the rocq and the coq* command names.
+    rocqPackages.coq
     rocqPackages.vsrocq-language-server
   ];
 

@@ -1,12 +1,13 @@
 # GUI apps stay in Homebrew but are declared here. Command-line tools come
 # from Nix (home/common.nix and home/darwin.nix).
-# cleanup = "none" leaves undeclared Homebrew packages alone; switch to
-# "uninstall" once this list is complete to make it the single source of truth.
+# This list is the single source of truth: cleanup = "uninstall" removes any
+# Homebrew cask or formula not declared here on every rebuild (app settings in
+# ~/Library are kept). Add apps here instead of running `brew install`.
 { ... }:
 {
   homebrew = {
     enable = true;
-    onActivation.cleanup = "none";
+    onActivation.cleanup = "uninstall";
     taps = [
       "nikitabobko/tap"
       "darrylmorley/whatcable"

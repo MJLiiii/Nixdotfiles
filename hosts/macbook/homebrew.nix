@@ -51,6 +51,7 @@
       "zoom"
       "zotero"
       "zulip"
+      "microsoft-teams"
     ];
   };
 }

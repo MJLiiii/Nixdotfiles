@@ -1,6 +1,6 @@
 # Nixdotfiles
 
-NixOS 26.05 configuration for `ms02` (`mjli`) and `nix-darwin` 26.05 configuration for Apple Silicon macOS `macbook` (`snuffred`), sharing Home Manager dotfiles across both machines.
+NixOS 26.11 configuration for `ms02` (`mjli`) and `nix-darwin` 26.11 configuration for Apple Silicon macOS `macbook` (`snuffred`), sharing Home Manager dotfiles across both machines.
 Edit this repository as your normal user. One rebuild applies both system and
 personal settings; only activation uses `sudo`.
 
@@ -10,7 +10,6 @@ personal settings; only activation uses `sudo`.
 | --- | --- |
 | Dependency sources and host wiring | `flake.nix` |
 | `ms02` machine name, networking, SSH access, user, boot settings, module list | `hosts/ms02/default.nix` |
-| `ms02` Alyosha assistant (model, chat channels, MCP servers) | `hosts/ms02/alyosha.nix` |
 | `ms02` SSH public keys | `hosts/ms02/authorized_keys` |
 | `macbook` nix-darwin settings, fonts, module list | `hosts/macbook/default.nix` |
 | `macbook` Homebrew casks | `hosts/macbook/homebrew.nix` |
@@ -100,9 +99,10 @@ nix flake update nixpkgs home-manager
 ./rebuild switch
 ```
 
-Review and commit `flake.lock` with your configuration changes. Keep
-`system.stateVersion` and `home.stateVersion` at `26.05`; they describe the original
-installation and are not package-version selectors.
+Review and commit `flake.lock` with your configuration changes. Keep the state
+versions as they are: `home.stateVersion` and ms02's `system.stateVersion` stay at
+`26.05`, and the macbook's nix-darwin `system.stateVersion` stays at `6`. They
+describe the original installation and are not package-version selectors.
 
 ## Check and save changes
 
@@ -116,16 +116,31 @@ git commit -m "Describe the configuration change"
 git push origin main
 ```
 
-To undo an applied generation, use `sudo nixos-rebuild switch --rollback`.
+To undo an applied generation, use `sudo nixos-rebuild switch --rollback` on ms02
+or `sudo darwin-rebuild --rollback` on the macbook.
 Revert the corresponding source change with Git before the next rebuild.
 
 ## Format Nix in VS Code
 
 The NixIDE extension (`jnoortheen.nix-ide`) runs in the VS Code Remote-SSH
-extension host. The workspace settings in `.vscode/settings.json` enable the
-`nixd` language server and format Nix files with `nixfmt` on save. `nixd` and
-`nixfmt` are installed by `modules/shared/packages.nix`, so rebuild after changing that
-file.
+extension host. `nixd` and `nixfmt` are installed on both hosts by
+`modules/shared/packages.nix`. This repository does not ship VS Code settings;
+to use `nixd` and format on save, add this to your VS Code settings (or to a
+`.vscode/settings.json` in this repository):
+
+```json
+{
+  "nix.enableLanguageServer": true,
+  "nix.serverPath": "nixd",
+  "nix.serverSettings": {
+    "nixd": { "formatting": { "command": ["nixfmt"] } }
+  },
+  "[nix]": {
+    "editor.defaultFormatter": "jnoortheen.nix-ide",
+    "editor.formatOnSave": true
+  }
+}
+```
 
 - Format the current file: `Shift+Alt+F` (or **Format Document** from the
   Command Palette).

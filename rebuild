@@ -20,7 +20,7 @@ case "$(uname -s)" in
     nix_bin="$(command -v nix || printf '%s' /nix/var/nix/profiles/default/bin/nix)"
     nix_flags=(--extra-experimental-features "nix-command flakes")
     darwin_rebuild="$(command -v darwin-rebuild || printf '%s' /run/current-system/sw/bin/darwin-rebuild)"
-    nix_darwin_flake="github:nix-darwin/nix-darwin/nix-darwin-26.05#darwin-rebuild"
+    nix_darwin_flake="github:nix-darwin/nix-darwin/nix-darwin-26.11#darwin-rebuild"
     case "$action" in
       build)
         if [[ -x "$darwin_rebuild" ]]; then

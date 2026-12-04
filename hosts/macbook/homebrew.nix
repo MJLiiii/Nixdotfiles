@@ -26,7 +26,6 @@
       "discord"
       "displaylink"
       "downie"
-      "ghostty"
       "google-chrome"
       "google-drive"
       "istat-menus"

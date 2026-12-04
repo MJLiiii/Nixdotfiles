@@ -17,9 +17,6 @@
     fastfetch
     docker-compose
 
-    # Terminfo for SSH sessions from Ghostty on the macbook (TERM=xterm-ghostty).
-    ghostty.terminfo
-
     # Toolchains and libraries (gcc comes from home/programs/neovim.nix)
     pkg-config
     llvm

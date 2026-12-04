@@ -23,11 +23,11 @@ personal settings; only activation uses `sudo`.
 | `ms02` VS Code/browser compatibility libraries, graphics, fonts | `modules/nixos/runtime.nix` |
 | Shared user tools, LLM agents, Git and Vim dotfiles | `home/common.nix` |
 | `ms02` Linux-only Home Manager settings and SSH client config | `home/linux.nix` |
-| `macbook` macOS-only Home Manager settings (AeroSpace, Ghostty, IdeaVim, toolchains) | `home/darwin.nix` |
+| `macbook` macOS-only Home Manager settings (AeroSpace, IdeaVim, toolchains) | `home/darwin.nix` |
 | Neovim language servers, formatters, linters | `home/programs/neovim.nix` |
 | Tmux settings | `home/programs/tmux.nix` |
 | Nix-native Zsh plugins and completion setup | `home/programs/zsh.nix` |
-| Static dotfiles (Git, Vim, IdeaVim, AeroSpace, Ghostty) | `home/files/` |
+| Static dotfiles (Git, Vim, IdeaVim, AeroSpace) | `home/files/` |
 | Neovim options, keymaps, plugins | `home/files/nvim/` |
 
 Rules of thumb: `modules/shared/` and `home/common.nix` apply to both hosts;

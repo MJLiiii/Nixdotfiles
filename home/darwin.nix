@@ -56,7 +56,6 @@ in
 
   home.file.".aerospace.toml".source = ./files/aerospace.toml;
   home.file.".ideavimrc".source = ./files/ideavimrc;
-  xdg.configFile."ghostty/config".source = ./files/ghostty/config;
 
   # macOS-specific login shell environment (Homebrew for casks, OrbStack).
   programs.zsh.profileExtra = lib.mkAfter ''

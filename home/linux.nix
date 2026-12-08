@@ -6,6 +6,10 @@
   home.username = "mjli";
   home.homeDirectory = "/home/mjli";
 
+  home.sessionPath = [
+    "$HOME/.cargo/bin" # cargo install
+  ];
+
   # Reference the existing private key; never copy it into this repository.
   home.file.".ssh/config".text = ''
     Host github.com

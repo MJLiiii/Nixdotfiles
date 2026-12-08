@@ -27,7 +27,7 @@ in
     typstyle
     universal-ctags
 
-    # Toolchains; Haskell comes from ghcup's own installer.
+    # Toolchains.
     nodejs
     elan
     ruby_4_0
@@ -51,7 +51,6 @@ in
     "$HOME/.local/bin" # uv tools and uv-managed python
     "$HOME/.cargo/bin" # cargo install
     "$HOME/.local/share/gem/ruby/4.0.0/bin" # gem install
-    "$HOME/.ghcup/bin" # ghcup, ghc, cabal, hls, stack
   ];
 
   home.file.".aerospace.toml".source = ./files/aerospace.toml;

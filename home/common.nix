@@ -26,6 +26,12 @@ in
       rustup
       pandoc
       z3
+
+      # Haskell. stack fetches each project's GHC itself (through Nix on NixOS).
+      stack
+      cabal-install
+      haskell-language-server
+      ormolu
     ])
     ++ [
       # Coding agents from Numtide, updated faster than Nixpkgs. Keep them on

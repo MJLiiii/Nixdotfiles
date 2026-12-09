@@ -1,5 +1,5 @@
 # Nix features, binary cache, and store maintenance for both hosts.
-# The garbage-collection schedule differs per platform and lives in each host.
+# The garbage-collection schedule differs per platform: see modules/<platform>/default.nix.
 { ... }:
 {
   nix = {

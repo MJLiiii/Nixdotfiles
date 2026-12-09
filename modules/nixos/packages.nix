@@ -1,5 +1,5 @@
-# ms02-only system-wide tools: hardware, networking, and server toolchains.
-# Tools wanted on both hosts belong in home/common.nix.
+# System-wide tools for NixOS hosts: hardware, networking, and server toolchains.
+# Tools wanted on both hosts belong in home/common/packages.nix.
 { pkgs, ... }:
 {
   environment.systemPackages = with pkgs; [

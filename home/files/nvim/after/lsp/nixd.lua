@@ -1,5 +1,5 @@
 -- Merged on top of nvim-lspconfig's lsp/nixd.lua. nixd itself is installed system-wide by
--- modules/shared/packages.nix in ~/Nixdotfiles. Pointing it at that flake gives completion and
+-- modules/common/packages.nix in ~/Nixdotfiles. Pointing it at that flake gives completion and
 -- hover docs for this machine's NixOS / nix-darwin and Home Manager options, evaluated from the
 -- same pinned nixpkgs the rebuild uses.
 local flake = vim.fn.expand("~/Nixdotfiles")

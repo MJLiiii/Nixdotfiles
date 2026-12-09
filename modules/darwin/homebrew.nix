@@ -1,5 +1,5 @@
 # GUI apps stay in Homebrew but are declared here. Command-line tools come
-# from Nix (home/common.nix and home/darwin.nix).
+# from Nix (home/common/packages.nix and home/darwin/packages.nix).
 # This list is the single source of truth: cleanup = "uninstall" removes any
 # Homebrew cask or formula not declared here on every rebuild (app settings in
 # ~/Library are kept). Add apps here instead of running `brew install`.

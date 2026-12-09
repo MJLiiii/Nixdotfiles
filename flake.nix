@@ -2,7 +2,7 @@
   description = "ms02 NixOS, macbook nix-darwin, and shared user dotfiles";
 
   # Optional cache hints for first builds: opt in with --accept-flake-config.
-  # After activation, modules/shared/nix.nix sets this cache system-wide.
+  # After activation, modules/common/nix.nix sets this cache system-wide.
   nixConfig = {
     extra-substituters = [ "https://cache.numtide.com" ];
     extra-trusted-public-keys = [

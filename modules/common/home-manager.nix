@@ -1,6 +1,6 @@
 # Home Manager runs as part of the system rebuild on both hosts.
-# Import it from the host, which names its own user:
-#   home-manager.users.<name> = import ../../home/<platform>.nix;
+# Each host names its own user and picks its platform's Home Manager entry:
+#   home-manager.users.<name> = import ../../home/<platform>;
 { inputs, ... }:
 {
   home-manager = {

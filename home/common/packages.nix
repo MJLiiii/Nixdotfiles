@@ -1,17 +1,11 @@
-# Shared user configuration for both NixOS (ms02) and macOS (macbook).
+# User packages installed on every host.
+# Platform-only tools go in home/<platform>/packages.nix; tools that exist only
+# to serve one program (e.g. Neovim's LSPs) go in home/programs/<program>.nix.
 { inputs, pkgs, ... }:
 let
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
 in
 {
-  imports = [
-    ./programs/neovim.nix
-    ./programs/tmux.nix
-    ./programs/zsh.nix
-  ];
-
-  home.stateVersion = "26.05";
-
   home.packages =
     (with pkgs; [
       ripgrep
@@ -41,9 +35,4 @@ in
       agents.opencode2
       agents.antigravity-cli
     ];
-
-  home.file.".gitconfig".source = ./files/gitconfig;
-  home.file.".vimrc".source = ./files/vimrc;
-
-  xdg.enable = true;
 }

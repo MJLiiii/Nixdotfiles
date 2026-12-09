@@ -1,14 +1,9 @@
-# Machine-specific nix-darwin settings for Apple Silicon macOS.
-{ inputs, pkgs, ... }:
+# The macbook: Apple Silicon macOS managed by nix-darwin.
+# Only machine identity and the user live here; shared behaviour is in
+# modules/darwin (system) and home/darwin (user).
+{ ... }:
 {
-  imports = [
-    inputs.home-manager.darwinModules.home-manager
-    ./homebrew.nix
-    ./postgresql.nix
-    ../../modules/shared/nix.nix
-    ../../modules/shared/packages.nix
-    ../../modules/shared/home-manager.nix
-  ];
+  imports = [ ../../modules/darwin ];
 
   nixpkgs.hostPlatform = "aarch64-darwin";
 
@@ -20,16 +15,5 @@
     home = "/Users/snuffred";
   };
 
-  home-manager.users.snuffred = import ../../home/darwin.nix;
-
-  nix.gc.interval = {
-    Weekday = 0;
-    Hour = 3;
-    Minute = 0;
-  };
-
-  fonts.packages = with pkgs; [
-    nerd-fonts.fira-code
-    maple-mono.NF-CN-unhinted
-  ];
+  home-manager.users.snuffred = import ../../home/darwin;
 }

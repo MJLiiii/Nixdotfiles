@@ -1,4 +1,6 @@
-# Machine-specific settings for the ms02 development server.
+# ms02: the NixOS development server.
+# Only machine identity, hardware, networking and the user live here; shared
+# behaviour is in modules/nixos (system) and home/linux (user).
 {
   inputs,
   lib,
@@ -15,21 +17,12 @@ in
   imports = [
     inputs.disko.nixosModules.disko
     inputs.rex.nixosModules.default
-    inputs.home-manager.nixosModules.home-manager
     ./hardware-configuration.nix
     ./disko.nix
-    ../../modules/shared/nix.nix
-    ../../modules/shared/packages.nix
-    ../../modules/shared/home-manager.nix
-    ../../modules/nixos/packages.nix
-    ../../modules/nixos/runtime.nix
-    ../../modules/nixos/services.nix
-    ../../modules/nixos/desktop-commander.nix
+    ../../modules/nixos
   ];
 
-  home-manager.users.mjli = import ../../home/linux.nix;
-
-  nix.gc.dates = "weekly";
+  home-manager.users.mjli = import ../../home/linux;
 
   assertions = [
     {
@@ -107,6 +100,12 @@ in
   # Key-only SSH access; wheel can administer without a local password.
   # Review this choice before putting the server on an untrusted network.
   security.sudo.wheelNeedsPassword = false;
+
+  systemd.tmpfiles.rules = [
+    "d /srv/agents 0750 mjli users - -"
+    "d /srv/containers 0750 mjli users - -"
+    "d /srv/vms 0750 mjli users - -"
+  ];
 
   # Keep the release used at first installation.
   system.stateVersion = "26.05";

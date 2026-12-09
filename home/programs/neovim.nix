@@ -16,8 +16,8 @@
       stylua
       black
       isort
-      # rustfmt comes from rustup so it matches the active toolchain.
-      ormolu
+      # rustfmt comes from rustup so it matches the active toolchain, and
+      # ormolu from the Haskell toolchain in home/common/packages.nix.
       prettier
       shfmt
       taplo

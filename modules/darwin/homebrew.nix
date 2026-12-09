@@ -7,7 +7,14 @@
 {
   homebrew = {
     enable = true;
-    onActivation.cleanup = "uninstall";
+    onActivation = {
+      cleanup = "uninstall";
+      # Every rebuild refreshes Homebrew and upgrades outdated casks. Apps
+      # with their own updater (Chrome, VS Code, Slack...) are skipped and
+      # keep updating themselves; set greedyCasks = true to force them too.
+      autoUpdate = true;
+      upgrade = true;
+    };
     taps = [
       "nikitabobko/tap"
       "darrylmorley/whatcable"

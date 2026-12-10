@@ -21,6 +21,10 @@ in
       pandoc
       z3
 
+      # Lean 4. elan installs whatever toolchain a project's lean-toolchain
+      # names (Nixpkgs patches it so downloaded toolchains run on NixOS).
+      elan
+
       # Haskell. stack fetches each project's GHC itself (through Nix on NixOS).
       stack
       cabal-install

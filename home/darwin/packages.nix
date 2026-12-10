@@ -20,7 +20,6 @@
 
     # Toolchains.
     nodejs
-    elan
     ruby_4_0
     jekyll
     systemc

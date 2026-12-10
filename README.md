@@ -82,6 +82,11 @@ git add <new-file>
 ./rebuild switch   # Build and apply; uses sudo only for privileged operations.
 ```
 
+Before building, the helper fetches and fast-forwards to the branch's upstream,
+so each host builds on what the other one pushed. It stops if the local branch has
+diverged from it, and warns about unpushed commits and an uncommitted `flake.lock`.
+Set `REBUILD_NO_PULL=1` to skip this, e.g. when offline.
+
 The helper automatically detects Linux (`ms02`) vs macOS (`macbook`) and locates
 this repository even when invoked from another directory. On NixOS it also accepts
 `test` and `boot`; on macOS it accepts `build`, `switch`, and `check` (and bootstraps

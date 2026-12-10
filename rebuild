@@ -8,6 +8,47 @@ if (( $# > 1 )); then
   exit 2
 fi
 
+warn() { printf 'rebuild: %s\n' "$*" >&2; }
+
+# Bring in what the other host pushed before building, so neither host edits a
+# stale checkout (that is how flake.lock conflicts start). Set REBUILD_NO_PULL=1
+# to skip, e.g. when offline.
+sync_repo() {
+  [[ "${REBUILD_NO_PULL:-}" == 1 ]] && return
+  local upstream
+  upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)" || {
+    warn "the current branch has no upstream; not pulling."
+    return
+  }
+  if ! git fetch --quiet "${upstream%%/*}"; then
+    warn "could not fetch ${upstream}; building the local checkout as it is."
+    return
+  fi
+
+  local ahead behind
+  read -r ahead behind < <(git rev-list --left-right --count "HEAD...@{u}")
+  if (( ahead > 0 && behind > 0 )); then
+    warn "local and ${upstream} have diverged (${ahead} local, ${behind} remote commits)."
+    warn "Run 'git pull --rebase' and resolve it, then rebuild."
+    exit 1
+  elif (( behind > 0 )); then
+    printf 'rebuild: pulling %d commit(s) from %s\n' "$behind" "$upstream" >&2
+    # Refuses, and so stops the rebuild, if a pulled file has local edits.
+    git merge --ff-only --quiet '@{u}'
+  elif (( ahead > 0 )); then
+    warn "${ahead} local commit(s) not pushed yet: push them so the other host gets them."
+  fi
+
+  if ! git diff --quiet HEAD -- flake.lock; then
+    warn "flake.lock has uncommitted changes: commit and push them, or discard them"
+    warn "with 'git checkout -- flake.lock', before the other host touches its inputs."
+  fi
+}
+
+case "$action" in
+  build|switch|test|boot|check) sync_repo ;;
+esac
+
 case "$(uname -s)" in
   Linux)
     case "$action" in

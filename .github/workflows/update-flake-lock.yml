@@ -1,7 +1,6 @@
-# Daily: update every flake input except llm-agents (update-llm-agents.yml
-# updates that one every 6 hours) and open, or refresh, one pull request.
-# Inputs are read from flake.lock, so a new input in flake.nix is picked up.
-# Merge it, then `./rebuild switch` on each host pulls it in.
+# Weekly: update every flake input and open, or refresh, one pull request,
+# so neither host runs `nix flake update`. Merge it, then `./rebuild switch`
+# on each host pulls it in.
 #
 # Needs: Settings > Actions > General > "Allow GitHub Actions to create and
 # approve pull requests".
@@ -10,7 +9,7 @@ name: Update flake.lock
 on:
   workflow_dispatch: # Run it now from the Actions tab.
   schedule:
-    - cron: "0 3 * * *" # Daily, 03:00 UTC.
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC.
 
 permissions:
   contents: write
@@ -24,16 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: DeterminateSystems/nix-installer-action@main
-      - name: List inputs other than llm-agents
-        id: inputs
-        run: |
-          inputs="$(jq -r '.nodes.root.inputs | keys - ["llm-agents"] | join(" ")' flake.lock)"
-          echo "Updating: $inputs"
-          echo "list=$inputs" >> "$GITHUB_OUTPUT"
       - uses: DeterminateSystems/update-flake-lock@main
         with:
-          inputs: ${{ steps.inputs.outputs.list }}
           branch: update-flake-lock
           pr-title: "Update flake.lock"
-          commit-msg: "Update flake inputs except llm-agents"
+          commit-msg: "Update flake inputs"
           pr-labels: dependencies

@@ -17,7 +17,7 @@
       black
       isort
       # rustfmt comes from rustup so it matches the active toolchain, and
-      # ormolu from the Haskell toolchain in home/common/packages.nix.
+      # ormolu from the Haskell toolchain in home/packages.nix.
       prettier
       shfmt
       taplo
@@ -36,7 +36,7 @@
     ];
 
   xdg.configFile."nvim" = {
-    source = ../files/nvim;
+    source = ./files/nvim;
     # Individual files are linked so lazy-lock.json stays writable and local.
     recursive = true;
   };

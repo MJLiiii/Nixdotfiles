@@ -1,9 +1,9 @@
 # The macbook: Apple Silicon macOS managed by nix-darwin.
 # Only machine identity and the user live here; shared behaviour is in
-# modules/darwin (system) and home/darwin (user).
+# modules/darwin.nix (system) and home/ (user).
 { ... }:
 {
-  imports = [ ../../modules/darwin ];
+  imports = [ ../../modules/darwin.nix ];
 
   nixpkgs.hostPlatform = "aarch64-darwin";
 
@@ -15,5 +15,5 @@
     home = "/Users/snuffred";
   };
 
-  home-manager.users.snuffred = import ../../home/darwin;
+  home-manager.users.snuffred = import ../../home;
 }

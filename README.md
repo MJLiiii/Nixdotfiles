@@ -6,10 +6,10 @@ personal settings; only activation uses `sudo`.
 
 ## Layout
 
-The repository is split along two axes: **system level** (`modules/`, NixOS or
-nix-darwin) vs **user level** (`home/`, Home Manager), and **common** vs
-**platform-specific**. Both levels use the same shape, and every platform
-directory is entered through its `default.nix`, which imports `../common`.
+Two levels: **system** (`modules/`, NixOS or nix-darwin) and **user** (`home/`,
+Home Manager). Settings shared by both machines and platform-only settings live
+in the same files; platform-only parts are marked with `lib.mkIf isLinux` /
+`isDarwin` (or `lib.optionals` for package lists).
 
 ```text
 flake.nix                 inputs and the two hosts
@@ -17,19 +17,18 @@ hosts/                    one directory per machine: identity, hardware, users
   ms02/                   NixOS server (+ hardware-configuration, disko, authorized_keys)
   macbook/                Apple Silicon macOS
 modules/                  system level
-  common/                 both platforms: nix settings, minimal packages, HM wiring
-  nixos/                  NixOS: packages, nix-ld runtime, docker/libvirt, postgresql, desktop-commander
-  darwin/                 nix-darwin: homebrew casks, postgresql, fonts
-home/                     user level (Home Manager)
-  common/                 both platforms: packages, git/vim dotfiles
-  linux/                  Linux-only user settings (SSH client config)
-  darwin/                 macOS-only user settings and packages
-  programs/               one file per program (neovim, zsh), shared by both
+  common.nix              both: nix settings, minimal packages, Home Manager wiring
+  nixos.nix               NixOS: admin tools, docker/libvirt, postgresql, nix-ld, desktop-commander
+  darwin.nix              nix-darwin: homebrew casks, postgresql, fonts
+home/                     user level (Home Manager), the same entry for both hosts
+  default.nix             user settings: shared, then Linux-only, then macOS-only
+  packages.nix            every user package: shared, Linux-only, macOS-only lists
+  neovim.nix, zsh.nix     one file per program, with the tools it needs
   files/                  raw dotfiles linked into $HOME (nvim, gitconfig, ...)
 ```
 
-A host imports exactly one platform module (`modules/nixos` or `modules/darwin`)
-and points its user at one Home Manager entry (`home/linux` or `home/darwin`).
+A host imports one platform module (`modules/nixos.nix` or `modules/darwin.nix`)
+and points its user at `home/`.
 
 ## Where to edit
 
@@ -39,31 +38,19 @@ and points its user at one Home Manager entry (`home/linux` or `home/darwin`).
 | `ms02` machine name, networking, SSH access, user, boot, `/srv` directories | `hosts/ms02/default.nix` |
 | `ms02` SSH public keys | `hosts/ms02/authorized_keys` |
 | `macbook` platform, user, state version | `hosts/macbook/default.nix` |
-| Both platforms: Nix features, binary caches, store maintenance | `modules/common/nix.nix` |
-| Both platforms: minimal system tools (Git, Vim, nixd, nixfmt) | `modules/common/packages.nix` |
-| Both platforms: Home Manager integration | `modules/common/home-manager.nix` |
-| NixOS: GC schedule, list of NixOS modules | `modules/nixos/default.nix` |
-| NixOS: server tools, hardware utilities, toolchains | `modules/nixos/packages.nix` |
-| NixOS: Docker and virtual machines | `modules/nixos/virtualisation.nix` |
-| NixOS: PostgreSQL | `modules/nixos/postgresql.nix` |
-| NixOS: Remote Desktop Commander | `modules/nixos/desktop-commander.nix` |
-| NixOS: VS Code/browser compatibility libraries, graphics, fonts | `modules/nixos/runtime.nix` |
-| macOS: GC schedule, fonts, list of darwin modules | `modules/darwin/default.nix` |
-| macOS: Homebrew casks | `modules/darwin/homebrew.nix` |
-| macOS: PostgreSQL | `modules/darwin/postgresql.nix` |
-| Both platforms: user tools, LLM agents | `home/common/packages.nix` |
-| Both platforms: Git and Vim dotfiles, Home Manager state version | `home/common/default.nix` |
-| Linux: user settings and SSH client config | `home/linux/default.nix` |
-| macOS: user settings (environment, AeroSpace, IdeaVim, shell profile) | `home/darwin/default.nix` |
-| macOS: user tools and toolchains | `home/darwin/packages.nix` |
-| Neovim language servers, formatters, linters | `home/programs/neovim.nix` |
-| Nix-native Zsh plugins and completion setup | `home/programs/zsh.nix` |
+| Both: Nix features, binary caches, store maintenance, minimal system tools | `modules/common.nix` |
+| NixOS: GC schedule, admin tools, Docker/VMs, PostgreSQL, VS Code/browser libraries, Desktop Commander | `modules/nixos.nix` |
+| macOS: GC schedule, fonts, Homebrew casks, PostgreSQL | `modules/darwin.nix` |
+| Any user package (both, Linux-only or macOS-only), LLM agents | `home/packages.nix` |
+| User settings: dotfiles, environment, SSH config (Linux), AeroSpace and shell profile (macOS) | `home/default.nix` |
+| Neovim language servers, formatters, linters | `home/neovim.nix` |
+| Nix-native Zsh plugins and completion setup | `home/zsh.nix` |
 | Static dotfiles (Git, Vim, IdeaVim, AeroSpace) | `home/files/` |
 | Neovim options, keymaps, plugins | `home/files/nvim/` |
 
-Rules of thumb: `common/` applies to both platforms; per-user tools belong under
-`home/` rather than in system packages; a tool that exists only to serve one
-program (for example a Neovim LSP) lives with that program in `home/programs/`.
+Rules of thumb: per-user tools go in `home/packages.nix` rather than in system
+packages; a tool that exists only to serve one program (for example a Neovim
+LSP) lives with that program in `home/<program>.nix`.
 
 `hosts/ms02/hardware-configuration.nix` is the generated hardware configuration.
 `hosts/ms02/disko.nix` describes the existing disk layout. Keep those files unless
@@ -116,15 +103,14 @@ machine-local; lazy.nvim still manages its plugins.
 
 | Where it is needed | File |
 | --- | --- |
-| Both machines, for your user | `home/common/packages.nix` |
-| macOS only, for your user | `home/darwin/packages.nix` |
-| Linux only, for your user | `home/linux/packages.nix` (create it and import it from `home/linux/default.nix`) |
-| System-wide on both (also for root) | `modules/common/packages.nix` |
-| System-wide on NixOS | `modules/nixos/packages.nix` |
-| A macOS GUI app | `modules/darwin/homebrew.nix` |
-| Only as a Neovim dependency | `home/programs/neovim.nix` |
+| For your user, on both machines | `home/packages.nix`, first list |
+| For your user, Linux or macOS only | `home/packages.nix`, the `isLinux` or `isDarwin` list |
+| System-wide on both (also for root) | `modules/common.nix` |
+| System-wide on NixOS (admin and hardware tools) | `modules/nixos.nix` |
+| A macOS GUI app | `modules/darwin.nix`, `homebrew.casks` |
+| Only as a Neovim dependency | `home/neovim.nix` |
 
-Add an LLM agent to the second list in `home/common/packages.nix`, for example
+Add an LLM agent to the agents list in `home/packages.nix`, for example
 `agents.opencode2` (already included).
 
 Codex and OpenCode use `numtide/llm-agents.nix` and the Numtide binary cache. Keep
@@ -168,7 +154,7 @@ Revert the corresponding source change with Git before the next rebuild.
 
 The NixIDE extension (`jnoortheen.nix-ide`) runs in the VS Code Remote-SSH
 extension host. `nixd` and `nixfmt` are installed on both hosts by
-`modules/common/packages.nix`. This repository does not ship VS Code settings;
+`modules/common.nix`. This repository does not ship VS Code settings;
 to use `nixd` and format on save, add this to your VS Code settings (or to a
 `.vscode/settings.json` in this repository):
 

@@ -1,6 +1,6 @@
 # ms02: the NixOS development server.
 # Only machine identity, hardware, networking and the user live here; shared
-# behaviour is in modules/nixos (system) and home/linux (user).
+# behaviour is in modules/nixos.nix (system) and home/ (user).
 {
   inputs,
   lib,
@@ -19,10 +19,10 @@ in
     inputs.rex.nixosModules.default
     ./hardware-configuration.nix
     ./disko.nix
-    ../../modules/nixos
+    ../../modules/nixos.nix
   ];
 
-  home-manager.users.mjli = import ../../home/linux;
+  home-manager.users.mjli = import ../../home;
 
   assertions = [
     {

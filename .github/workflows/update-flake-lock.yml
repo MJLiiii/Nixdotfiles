@@ -1,6 +1,7 @@
-# Weekly: update every flake input and open, or refresh, one pull request,
-# so neither host runs `nix flake update`. Merge it, then `./rebuild switch`
-# on each host pulls it in.
+# Weekly: update every flake input in one pull request, so neither host runs
+# `nix flake update`. If both hosts still evaluate with the new lock, the
+# workflow merges it; otherwise the pull request stays open for a look.
+# Either way, `./rebuild switch` on each host pulls in what was merged.
 #
 # Needs: Settings > Actions > General > "Allow GitHub Actions to create and
 # approve pull requests".
@@ -24,8 +25,25 @@ jobs:
       - uses: actions/checkout@v4
       - uses: DeterminateSystems/nix-installer-action@main
       - uses: DeterminateSystems/update-flake-lock@main
+        id: update
         with:
           branch: update-flake-lock
           pr-title: "Update flake.lock"
           commit-msg: "Update flake inputs"
           pr-labels: dependencies
+
+      # Evaluating catches what breaks most updates (a renamed option, a
+      # removed package) in seconds; it does not build anything.
+      - name: Evaluate both hosts with the new lock
+        if: steps.update.outputs.pull-request-number != ''
+        run: |
+          git fetch origin update-flake-lock
+          git checkout --detach FETCH_HEAD
+          nix eval --raw .#nixosConfigurations.ms02.config.system.build.toplevel.drvPath
+          nix eval --raw .#darwinConfigurations.macbook.system.drvPath
+
+      - name: Merge the pull request
+        if: steps.update.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr merge "${{ steps.update.outputs.pull-request-number }}" --merge --delete-branch

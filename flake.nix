@@ -27,6 +27,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
+    zosima = {
+      url = "github:MJLiiii/Zosima";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   # Hosts import the input modules they need; `inputs` reaches every system

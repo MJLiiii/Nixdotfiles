@@ -1,5 +1,49 @@
-# ms02: what the Zosima agent (github.com/MJLiiii/Zosima) needs from the system.
+# ms02: the Zosima agent (github.com/MJLiiii/Zosima) and what it needs.
 {
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  zosima = inputs.zosima.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  uid = toString config.users.users.mjli.uid;
+in
+{
+  environment.systemPackages = [ zosima ];
+
+  # The agent on Telegram. It runs as mjli with full access, like a terminal.
+  systemd.services.zosima = {
+    description = "Zosima, a general agent on Telegram";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [
+      "network-online.target"
+      "postgresql.service"
+      "cliproxyapi.service"
+      "user@${uid}.service"
+    ];
+    # It starts after the bot's token is saved.
+    unitConfig.ConditionPathExists = "/home/mjli/.config/zosima/telegram-token";
+    startLimitIntervalSec = 0; # Never give up: it is a way into this machine.
+    environment = {
+      PATH = lib.mkForce "/run/wrappers/bin:/etc/profiles/per-user/mjli/bin:/run/current-system/sw/bin";
+      XDG_RUNTIME_DIR = "/run/user/${uid}";
+    };
+    serviceConfig = {
+      User = "mjli";
+      WorkingDirectory = "~";
+      ExecStart = "${lib.getExe zosima} serve";
+      Restart = "always";
+      RestartSec = 5;
+      MemoryMax = "1G"; # Only the service. Its commands have their own units.
+    };
+  };
+
+  # All commands of all its tasks together. One command may use half of the memory.
+  systemd.user.slices.zosima.sliceConfig.MemoryMax = "70%";
+
   # Access to the models. It keeps the sign-ins in /var/lib/cliproxyapi and is
   # reachable only from this machine, with the key below.
   services.cliproxyapi = {

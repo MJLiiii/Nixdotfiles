@@ -38,7 +38,7 @@ and points its user at `home/`.
 | `ms02` machine name, networking, SSH access, user, boot, `/srv` directories | `hosts/ms02/default.nix` |
 | `ms02` SSH public keys | `hosts/ms02/authorized_keys` |
 | `ms02` nightly backup: what is saved, when, how long | `hosts/ms02/backup.nix` |
-| `ms02` model gateway and database for the Zosima agent | `hosts/ms02/zosima.nix` |
+| `ms02` Zosima agent on Telegram, with its model gateway and database | `hosts/ms02/zosima.nix` |
 | `macbook` platform, user, state version | `hosts/macbook/default.nix` |
 | Both: Nix features, binary caches, store maintenance, minimal system tools | `modules/common.nix` |
 | NixOS: GC schedule, admin tools, Docker/VMs, PostgreSQL, VS Code/browser libraries, Desktop Commander | `modules/nixos.nix` |

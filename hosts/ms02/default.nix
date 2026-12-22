@@ -17,8 +17,10 @@ in
   imports = [
     inputs.disko.nixosModules.disko
     inputs.rex.nixosModules.default
+    ./backup.nix
     ./hardware-configuration.nix
     ./disko.nix
+    ./zosima.nix
     ../../modules/nixos.nix
   ];
 

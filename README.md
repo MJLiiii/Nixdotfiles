@@ -14,7 +14,7 @@ in the same files; platform-only parts are marked with `lib.mkIf isLinux` /
 ```text
 flake.nix                 inputs and the two hosts
 hosts/                    one directory per machine: identity, hardware, users
-  ms02/                   NixOS server (+ hardware-configuration, disko, authorized_keys)
+  ms02/                   NixOS server (+ backup, zosima, hardware-configuration, disko, authorized_keys)
   macbook/                Apple Silicon macOS
 modules/                  system level
   common.nix              both: nix settings, minimal packages, Home Manager wiring
@@ -37,6 +37,8 @@ and points its user at `home/`.
 | Dependency sources and host wiring | `flake.nix` |
 | `ms02` machine name, networking, SSH access, user, boot, `/srv` directories | `hosts/ms02/default.nix` |
 | `ms02` SSH public keys | `hosts/ms02/authorized_keys` |
+| `ms02` nightly backup: what is saved, when, how long | `hosts/ms02/backup.nix` |
+| `ms02` model gateway and database for the Zosima agent | `hosts/ms02/zosima.nix` |
 | `macbook` platform, user, state version | `hosts/macbook/default.nix` |
 | Both: Nix features, binary caches, store maintenance, minimal system tools | `modules/common.nix` |
 | NixOS: GC schedule, admin tools, Docker/VMs, PostgreSQL, VS Code/browser libraries, Desktop Commander | `modules/nixos.nix` |

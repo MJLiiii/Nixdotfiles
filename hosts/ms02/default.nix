@@ -35,7 +35,7 @@ in
 
   # Host settings
   networking.hostName = "ms02";
-  time.timeZone = "Etc/UTC";
+  time.timeZone = "Europe/Amsterdam";
   i18n.defaultLocale = "en_US.UTF-8";
 
   boot.loader = {

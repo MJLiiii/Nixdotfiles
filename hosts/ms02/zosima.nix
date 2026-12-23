@@ -30,6 +30,8 @@ in
     environment = {
       PATH = lib.mkForce "/run/wrappers/bin:/etc/profiles/per-user/mjli/bin:/run/current-system/sw/bin";
       XDG_RUNTIME_DIR = "/run/user/${uid}";
+      # The next one goes on when one does not work. /model changes it on Telegram.
+      ZOSIMA_MODEL = "gemini-4-neon,gemini-helium,deepseek-flash";
     };
     serviceConfig = {
       User = "mjli";

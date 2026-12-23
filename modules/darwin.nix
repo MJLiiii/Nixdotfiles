@@ -51,6 +51,7 @@
       "betterdisplay"
       "chatgpt"
       "claude"
+      "claude-duet"
       "clion"
       "dash@6"
       "discord"

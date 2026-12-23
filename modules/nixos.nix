@@ -17,6 +17,7 @@
     btop
     rsync
     jq
+    cowsay
     pciutils
     usbutils
     ethtool

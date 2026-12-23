@@ -34,6 +34,7 @@ in
     serviceConfig = {
       User = "mjli";
       WorkingDirectory = "~";
+      NotifyAccess = "main"; # It reports "Ready", which `zosima switch` checks.
       ExecStart = "${lib.getExe zosima} serve";
       Restart = "always";
       RestartSec = 5;

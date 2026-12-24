@@ -11,7 +11,12 @@ let
   uid = toString config.users.users.mjli.uid;
 in
 {
-  environment.systemPackages = [ zosima ];
+  environment.systemPackages = [
+    zosima
+    # Its browser. agent-browser finds Chromium by itself.
+    pkgs.agent-browser
+    pkgs.chromium
+  ];
 
   # The agent on Telegram. It runs as mjli with full access, like a terminal.
   systemd.services.zosima = {

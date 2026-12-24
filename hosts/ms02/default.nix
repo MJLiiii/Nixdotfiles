@@ -20,6 +20,7 @@ in
     ./backup.nix
     ./hardware-configuration.nix
     ./disko.nix
+    ./gwscli.nix
     ./zosima.nix
     ../../modules/nixos.nix
   ];

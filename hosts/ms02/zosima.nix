@@ -9,6 +9,12 @@
 let
   zosima = inputs.zosima.packages.${pkgs.stdenv.hostPlatform.system}.default;
   uid = toString config.users.users.mjli.uid;
+  zosimaEnv = {
+    # The next one goes on when one does not work. /model changes it on Telegram.
+    ZOSIMA_MODEL = "gemini-4-neon,gemini-helium,deepseek-flash";
+    # Context windows in tokens (default, then model-prefix overrides).
+    ZOSIMA_CONTEXT = "1000000,deepseek=128000";
+  };
 in
 {
   environment.systemPackages = [
@@ -18,11 +24,17 @@ in
     pkgs.chromium
   ];
 
+  # Share model and context settings with interactive `zosima run` sessions.
+  environment.sessionVariables = zosimaEnv;
+
   # The agent on Telegram. It runs as mjli with full access, like a terminal.
   systemd.services.zosima = {
     description = "Zosima, a general agent on Telegram";
     wantedBy = [ "multi-user.target" ];
-    wants = [ "network-online.target" ];
+    wants = [
+      "network-online.target"
+      "user@${uid}.service"
+    ];
     after = [
       "network-online.target"
       "postgresql.service"
@@ -32,11 +44,9 @@ in
     # It starts after the bot's token is saved.
     unitConfig.ConditionPathExists = "/home/mjli/.config/zosima/telegram-token";
     startLimitIntervalSec = 0; # Never give up: it is a way into this machine.
-    environment = {
+    environment = zosimaEnv // {
       PATH = lib.mkForce "/run/wrappers/bin:/etc/profiles/per-user/mjli/bin:/run/current-system/sw/bin";
       XDG_RUNTIME_DIR = "/run/user/${uid}";
-      # The next one goes on when one does not work. /model changes it on Telegram.
-      ZOSIMA_MODEL = "gemini-4-neon,gemini-helium,deepseek-flash";
     };
     serviceConfig = {
       User = "mjli";
@@ -46,11 +56,20 @@ in
       Restart = "always";
       RestartSec = 5;
       MemoryMax = "1G"; # Only the service. Its commands have their own units.
+      OOMScoreAdjust = -500;
     };
   };
 
   # All commands of all its tasks together. One command may use half of the memory.
   systemd.user.slices.zosima.sliceConfig.MemoryMax = "70%";
+
+  # Expire old command logs and sandbox directories, keep received Telegram
+  # media longer, and never remove rollback state.
+  systemd.user.tmpfiles.users.mjli.rules = [
+    "e %h/.local/state/zosima - - - 14d -"
+    "e %h/.local/state/zosima/received - - - 30d -"
+    "x %h/.local/state/zosima/last-rollback"
+  ];
 
   # Access to the models. It keeps the sign-ins in /var/lib/cliproxyapi and is
   # reachable only from this machine, with the key below.
@@ -89,6 +108,8 @@ in
       routing.cooldown.transient-error-cooldown-seconds = -1;
     };
   };
+
+  systemd.services.cliproxyapi.serviceConfig.OOMScoreAdjust = -500;
 
   # The history. Zosima writes it as the database user "zosima". Plain `psql
   # zosima` uses the user "mjli", which may only read.

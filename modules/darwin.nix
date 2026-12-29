@@ -73,7 +73,6 @@
       "pearcleaner"
       "qspace-pro"
       "qt-creator"
-      "send-to-kindle"
       "slack"
       "spotify"
       "telegram"

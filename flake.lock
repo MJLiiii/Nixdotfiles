@@ -243,11 +243,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798502023,
-        "narHash": "sha256-WHSzHpxsvhM+d1mfoimlyJnS9Dktr+PSqxu/G5LOLIo=",
+        "lastModified": 1798503130,
+        "narHash": "sha256-Cx/bkNMAvIgJiR7dthCGio4W1QazuCM63WcL+QNCMXc=",
         "owner": "MJLiiii",
         "repo": "Zosima",
-        "rev": "18ed222105fba53474c82dedc69d426b7a367061",
+        "rev": "d1736b613077743fa689a30b41f68a4adb6244ce",
         "type": "github"
       },
       "original": {

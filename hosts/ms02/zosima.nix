@@ -63,13 +63,9 @@ in
   # All commands of all its tasks together. One command may use half of the memory.
   systemd.user.slices.zosima.sliceConfig.MemoryMax = "70%";
 
-  # Expire old command logs and sandbox directories, keep received Telegram
-  # media longer, and never remove rollback state.
-  systemd.user.tmpfiles.users.mjli.rules = [
-    "e %h/.local/state/zosima - - - 14d -"
-    "e %h/.local/state/zosima/received - - - 30d -"
-    "x %h/.local/state/zosima/last-rollback"
-  ];
+  # Zosima's own background maintenance expires inactive command logs and
+  # sandbox directories after 14 days and received Telegram attachments after
+  # 30 days, while protecting active tasks, worktrees, and stop/rollback state.
 
   # Access to the models. It keeps the sign-ins in /var/lib/cliproxyapi and is
   # reachable only from this machine, with the key below.

@@ -40,12 +40,17 @@
     taps = [
       "nikitabobko/tap"
       "darrylmorley/whatcable"
+      {
+        name = "mjliiii/thinglet";
+        clone_target = "https://github.com/MJLiiii/Thinglet";
+      }
     ];
     # No formulae: every command-line tool comes from Nix.
     brews = [ ];
     casks = [
       "nikitabobko/tap/aerospace"
       "darrylmorley/whatcable/whatcable"
+      "mjliiii/thinglet/thinglet"
       "antigravity"
       "antigravity-ide"
       "betterdisplay"

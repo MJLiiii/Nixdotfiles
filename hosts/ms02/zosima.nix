@@ -10,7 +10,9 @@ let
   zosima = inputs.zosima.packages.${pkgs.stdenv.hostPlatform.system}.default;
   uid = toString config.users.users.mjli.uid;
   zosimaEnv = {
-    # The next one goes on when one does not work. /model changes it on Telegram.
+    # The chats where you reach it. All are equal.
+    ZOSIMA_PLATFORMS = "discord,telegram";
+    # The next one goes on when one does not work. /model changes it in a chat.
     ZOSIMA_MODEL = "gemini-4-neon,gemini-helium,deepseek-flash";
     # Context windows in tokens (default, then model-prefix overrides).
     ZOSIMA_CONTEXT = "1000000,deepseek=128000";
@@ -24,12 +26,12 @@ in
     pkgs.chromium
   ];
 
-  # Share model and context settings with interactive `zosima run` sessions.
+  # Share these settings with interactive `zosima run` sessions.
   environment.sessionVariables = zosimaEnv;
 
-  # The agent on Telegram. It runs as mjli with full access, like a terminal.
+  # The agent on Discord and Telegram. It runs as mjli with full access, like a terminal.
   systemd.services.zosima = {
-    description = "Zosima, a general agent on Telegram";
+    description = "Zosima, a general agent on Discord and Telegram";
     wantedBy = [ "multi-user.target" ];
     wants = [
       "network-online.target"
@@ -41,8 +43,11 @@ in
       "cliproxyapi.service"
       "user@${uid}.service"
     ];
-    # It starts after the bot's token is saved.
-    unitConfig.ConditionPathExists = "/home/mjli/.config/zosima/telegram-token";
+    # It starts after the token of one bot is saved.
+    unitConfig.ConditionPathExists = [
+      "|/home/mjli/.config/zosima/discord-token"
+      "|/home/mjli/.config/zosima/telegram-token"
+    ];
     startLimitIntervalSec = 0; # Never give up: it is a way into this machine.
     environment = zosimaEnv // {
       PATH = lib.mkForce "/run/wrappers/bin:/etc/profiles/per-user/mjli/bin:/run/current-system/sw/bin";
@@ -64,7 +69,7 @@ in
   systemd.user.slices.zosima.sliceConfig.MemoryMax = "70%";
 
   # Zosima's own background maintenance expires inactive command logs and
-  # sandbox directories after 14 days and received Telegram attachments after
+  # sandbox directories after 14 days and received attachments after
   # 30 days, while protecting active tasks, worktrees, and stop/rollback state.
 
   # Access to the models. It keeps the sign-ins in /var/lib/cliproxyapi and is
